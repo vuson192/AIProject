@@ -57,7 +57,7 @@ Swagger UI: http://localhost:8000/docs
 
 ```bash
 cd Orchestration_Spring
-mvn spring-boot:run
+./gradlew bootRun
 ```
 
 ---

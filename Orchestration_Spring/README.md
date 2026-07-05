@@ -38,7 +38,12 @@ src/main/java/.../
 
 ```bash
 # Python service phải chạy trước ở port 8000
-mvn spring-boot:run
+
+# Windows
+gradlew.bat bootRun
+
+# Linux
+./gradlew bootRun
 ```
 
 ## Ví dụ

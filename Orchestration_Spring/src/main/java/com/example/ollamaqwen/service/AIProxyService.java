@@ -13,10 +13,6 @@ import reactor.core.publisher.Mono;
 
 import java.util.Map;
 
-/**
- * Proxy service: Spring Boot orchestration layer → Python AI service.
- * Handles chat (with/without RAG), document ingest, and semantic search.
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -24,8 +20,6 @@ public class AIProxyService {
 
     @Qualifier("aiServiceWebClient")
     private final WebClient aiServiceWebClient;
-
-    // ─── Chat ─────────────────────────────────────────────────────────────────
 
     public Mono<RagChatResponse> chat(RagChatRequest request) {
         log.info("Forwarding chat request to Python AI service (useRag={})", request.isUseRag());
@@ -45,8 +39,6 @@ public class AIProxyService {
                 .bodyToFlux(String.class);
     }
 
-    // ─── Documents ────────────────────────────────────────────────────────────
-
     public Mono<Map> ingestDocuments(IngestRequest request) {
         log.info("Forwarding ingest request: {} documents", request.getDocuments().size());
         return aiServiceWebClient.post()
@@ -65,8 +57,6 @@ public class AIProxyService {
                 .retrieve()
                 .bodyToMono(Map.class);
     }
-
-    // ─── Health ───────────────────────────────────────────────────────────────
 
     public Mono<Map> healthCheck() {
         return aiServiceWebClient.get()

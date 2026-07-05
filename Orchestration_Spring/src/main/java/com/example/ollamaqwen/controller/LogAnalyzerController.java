@@ -16,9 +16,6 @@ import reactor.core.publisher.Mono;
 
 import java.util.Map;
 
-/**
- * Proxy log analysis endpoints → Python service.
- */
 @RestController
 @RequestMapping("/api/ai/logs")
 @RequiredArgsConstructor
@@ -27,10 +24,6 @@ public class LogAnalyzerController {
     @Qualifier("aiServiceWebClient")
     private final WebClient aiServiceWebClient;
 
-    /**
-     * POST /api/ai/logs/ingest
-     * Nhập log vào hệ thống (chunk → embed → Qdrant).
-     */
     @PostMapping("/ingest")
     public Mono<ResponseEntity<Map>> ingestLogs(@RequestBody LogIngestRequest request) {
         return aiServiceWebClient.post()
@@ -41,10 +34,6 @@ public class LogAnalyzerController {
                 .map(ResponseEntity::ok);
     }
 
-    /**
-     * POST /api/ai/logs/analyze
-     * Query log đã ingest: search → AI phân tích nguyên nhân.
-     */
     @PostMapping("/analyze")
     public Mono<ResponseEntity<Map>> analyzeLogs(@RequestBody LogAnalyzeRequest request) {
         return aiServiceWebClient.post()
@@ -55,10 +44,6 @@ public class LogAnalyzerController {
                 .map(ResponseEntity::ok);
     }
 
-    /**
-     * POST /api/ai/logs/analyze-inline
-     * Paste log trực tiếp + hỏi → AI trả lời ngay (không cần ingest).
-     */
     @PostMapping("/analyze-inline")
     public Mono<ResponseEntity<Map>> analyzeInline(@RequestBody LogAnalyzeInlineRequest request) {
         return aiServiceWebClient.post()
@@ -69,16 +54,11 @@ public class LogAnalyzerController {
                 .map(ResponseEntity::ok);
     }
 
-    /**
-     * POST /api/ai/logs/upload
-     * Upload file log trực tiếp → ingest vào Qdrant.
-     */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Mono<ResponseEntity<Map>> uploadLogFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "source", required = false) String source,
-            @RequestParam(value = "chunk_size", defaultValue = "10") int chunkSize
-    ) {
+            @RequestParam(value = "chunk_size", defaultValue = "10") int chunkSize) {
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
         builder.part("file", file.getResource());
         if (source != null) builder.part("source", source);
@@ -93,18 +73,13 @@ public class LogAnalyzerController {
                 .map(ResponseEntity::ok);
     }
 
-    /**
-     * POST /api/ai/logs/upload-and-analyze
-     * Upload file log + hỏi ngay trong 1 request.
-     */
     @PostMapping(value = "/upload-and-analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Mono<ResponseEntity<Map>> uploadAndAnalyze(
             @RequestParam("file") MultipartFile file,
             @RequestParam("query") String query,
             @RequestParam(value = "top_k", defaultValue = "5") int topK,
             @RequestParam(value = "source", required = false) String source,
-            @RequestParam(value = "chunk_size", defaultValue = "10") int chunkSize
-    ) {
+            @RequestParam(value = "chunk_size", defaultValue = "10") int chunkSize) {
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
         builder.part("file", file.getResource());
         builder.part("query", query);

@@ -22,8 +22,7 @@ pipeline {
         stage('Build Spring Boot') {
             steps {
                 dir('Orchestration_Spring') {
-                    sh 'mvn clean package -DskipTests -B'
-                    sh 'mvn test -B'
+                    sh './gradlew clean build --no-daemon'
                 }
             }
         }

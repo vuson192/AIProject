@@ -1,6 +1,7 @@
-target/
-.mvn/
+build/
+.gradle/
 .git/
 *.md
 .idea/
 *.iml
+init-wrapper.bat
