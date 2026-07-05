@@ -1,0 +1,37 @@
+# Route cho Spring Boot (API gateway - expose ra ngoài)
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ai-api
+  namespace: ai-project
+spec:
+  host: ai-api.apps.your-cluster.example.com  # ← Thay bằng domain thật
+  to:
+    kind: Service
+    name: orchestration-spring
+    weight: 100
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+
+---
+# Route cho Python service Swagger (optional - chỉ dùng khi debug)
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ai-service-docs
+  namespace: ai-project
+  labels:
+    env: dev
+spec:
+  host: ai-service-docs.apps.your-cluster.example.com
+  to:
+    kind: Service
+    name: ai-service-python
+    weight: 100
+  port:
+    targetPort: 8000
+  tls:
+    termination: edge

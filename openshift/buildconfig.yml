@@ -1,0 +1,52 @@
+# BuildConfig: Python AI Service
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: ai-service-python
+  namespace: ai-project
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: ai-service-python:latest
+
+---
+# BuildConfig: Spring Boot Orchestration
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: orchestration-spring
+  namespace: ai-project
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: orchestration-spring:latest
+
+---
+# ImageStream: Python
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: ai-service-python
+  namespace: ai-project
+
+---
+# ImageStream: Spring
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: orchestration-spring
+  namespace: ai-project

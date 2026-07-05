@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestration-spring
+  namespace: ai-project
+  labels:
+    app: orchestration-spring
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orchestration-spring
+  template:
+    metadata:
+      labels:
+        app: orchestration-spring
+    spec:
+      containers:
+        - name: orchestration-spring
+          image: image-registry.openshift-image-registry.svc:5000/ai-project/orchestration-spring:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AI_SERVICE_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: orchestration-config
+                  key: AI_SERVICE_BASE_URL
+            - name: SERVER_PORT
+              value: "8080"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 45
+            periodSeconds: 30
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestration-spring
+  namespace: ai-project
+spec:
+  selector:
+    app: orchestration-spring
+  ports:
+    - port: 8080
+      targetPort: 8080
