@@ -86,13 +86,30 @@ class OllamaService:
         data = response.json()
         return data["embeddings"][0]
 
-    async def embed_batch(self, texts: list[str]) -> list[list[float]]:
-        """Generate embeddings for multiple texts."""
-        embeddings = []
-        for text in texts:
-            emb = await self.embed(text)
-            embeddings.append(emb)
-        return embeddings
+    async def embed_batch(self, texts: list[str], batch_size: int = 50) -> list[list[float]]:
+        """
+        Generate embeddings for multiple texts using batch API.
+        Sends texts in batches to avoid overloading Ollama.
+        """
+        all_embeddings = []
+
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i:i + batch_size]
+            logger.info(
+                "Embedding batch %d/%d (%d texts)",
+                i // batch_size + 1,
+                (len(texts) + batch_size - 1) // batch_size,
+                len(batch),
+            )
+            response = await self._client.post(
+                "/api/embed",
+                json={"model": self.embed_model, "input": batch},
+            )
+            response.raise_for_status()
+            data = response.json()
+            all_embeddings.extend(data["embeddings"])
+
+        return all_embeddings
 
     # ─── Helpers ──────────────────────────────────────────────────────────────
 
